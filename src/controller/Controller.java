@@ -131,6 +131,10 @@ public class Controller {
      * Columnas para DIRECT/ASSOCIATIVE : Línea | Válido | Tag | Bloque
      * Columnas para SET                : Conj. | Vía | Válido | Tag | Bloque
      */
+    /**
+ * Construye el modelo de la tabla según el tipo de mapeo y lo asigna.
+ * Aplica un renderer de colores: verde para líneas válidas, gris para vacías.
+ */
     private void actualizarTabla(CacheSimulador sim) {
         DefaultTableModel modelo;
 
@@ -166,9 +170,58 @@ public class Controller {
             }
         }
 
-        vista.getTablaCache().setModel(modelo);
-        vista.getTablaCache().revalidate();
-        vista.getTablaCache().repaint(); 
+        javax.swing.JTable tabla = vista.getTablaCache();
+        tabla.setModel(modelo);
+
+        // ── Renderer: verde para líneas válidas, gris para vacías ────────────
+        tabla.setDefaultRenderer(Object.class,
+            new javax.swing.table.DefaultTableCellRenderer() {
+                @Override
+                public java.awt.Component getTableCellRendererComponent(
+                        javax.swing.JTable tbl, Object value, boolean isSelected,
+                        boolean hasFocus, int row, int col) {
+
+                    super.getTableCellRendererComponent(
+                            tbl, value, isSelected, hasFocus, row, col);
+
+                    if (!isSelected) {
+                        // Buscar dinámicamente la columna "Válido"
+                        int colValido = -1;
+                        for (int c = 0; c < tbl.getColumnCount(); c++) {
+                            if ("Válido".equals(tbl.getColumnName(c))) {
+                                colValido = c;
+                                break;
+                            }
+                        }
+                        boolean esValida = colValido >= 0
+                                && "Sí".equals(tbl.getValueAt(row, colValido));
+
+                        if (esValida) {
+                            setBackground(new java.awt.Color(220, 248, 220)); // verde claro
+                            setForeground(new java.awt.Color(20, 90, 20));    // texto verde oscuro
+                        } else {
+                            setBackground(new java.awt.Color(248, 248, 248)); // gris claro
+                            setForeground(new java.awt.Color(150, 150, 150)); // texto gris
+                        }
+                    }
+
+                    setBorder(javax.swing.BorderFactory.createMatteBorder(
+                            0, 0, 1, 0, new java.awt.Color(215, 225, 235)));
+                    setHorizontalAlignment(javax.swing.SwingConstants.CENTER);
+                    return this;
+                }
+            });
+
+        // ── Header: azul oscuro con texto blanco ─────────────────────────────
+        tabla.getTableHeader().setBackground(new java.awt.Color(35, 75, 125));
+        tabla.getTableHeader().setForeground(java.awt.Color.WHITE);
+        tabla.getTableHeader().setFont(
+                tabla.getTableHeader().getFont().deriveFont(java.awt.Font.BOLD, 13f));
+        tabla.getTableHeader().setPreferredSize(
+                new java.awt.Dimension(0, 32));
+
+        tabla.revalidate();
+        tabla.repaint();
     }
 
     private void actualizarAreaTexto(javax.swing.JTextArea area, List<String> log) {
