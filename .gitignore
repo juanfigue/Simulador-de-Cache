@@ -1,0 +1,11 @@
+# NetBeans build output
+build/
+dist/
+nbproject/private/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE configs (only keep the essential ones)
+nbproject/build-impl.xml
